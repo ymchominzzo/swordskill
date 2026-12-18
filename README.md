@@ -14,7 +14,23 @@ swordskill/
   hema/SKILL.md      중세·르네상스 유럽 검술 (롱소드 중심)
   krav-maga/SKILL.md 크라브 마가 (무기 방어·무장해제·근접·탈출, 연출용)
   gladiator/SKILL.md 검투 (검+방패, 검 쥔 채 박투, 그물/삼지창 변형)
+  chinese-jian/SKILL.md    중국 검술 (젠)
+  chinese-dao/SKILL.md     중국 도술 (다오)
+  taiji-jian/SKILL.md      태극검
+  german-longsword/SKILL.md  독일 롱소드 (리히테나워, hema와 구분)
+  italian-longsword/SKILL.md 이탈리아 롱소드 (피오레)
+  spanish-destreza/SKILL.md  스페인 데스트레자
+  rapier/SKILL.md          레이피어
+  haedong-geomdo/SKILL.md  해동검도
+  joseon-sebeop/SKILL.md   조선 세법 (무예도보통지 검법)
+  polish-saber/SKILL.md    폴란드 사브르
+  kilij/SKILL.md           킬리치 (터키 곡도)
+  talwar/SKILL.md          탈와르 (인도 곡도)
+  krabi-krabong/SKILL.md   크라비 크라봉 (태국)
 ```
+
+보류: 쌍검류(칼리 쌍단검 등 쌍무기)는 엔진이 무기 2개 동시 궤적을
+아직 판정하지 못해 추가를 보류한다. 쌍무기 판정 방식이 정해지면 넣는다.
 
 레포는 하나, 로드는 따로 한다. 에이전트 둘이 각자 다른 유파 폴더의
 `SKILL.md`만 읽으면 서로 다른 검술로 공방할 수 있다.
@@ -71,3 +87,9 @@ Choreo 엔진 `test_duel.py`로 두 매치를 실제 실행한 결과. 가정 �
 | iaido vs hema | 발도 베기→늦은 버셋젠, 찌르기→블록, 내려베기→포르테 블록, 베기→늦은 블록 | 발도 베기 관통 0.240m FAIL(블록 지연 0.30s > 베기 0.22s), 중간 2교환 PASS, 마지막 관통 0.150m FAIL |
 | gladiator vs hema | 롱소드 베기→방패 블록, 폼멜→중간 블록, 방패 밀기→칼끝 블록, 찌르기→방패 블록, 몸싸움→중간 블록 | 방패 블록 2회 관통 0m PASS, 칼끝(param 0.95) 블록 접촉 경고 + 관통 0.015m FAIL |
 | krav-maga vs kendo | 머리 베기→전완 디플렉트, 팔꿈치(진입 없음), 손목 베기→무장해제, 무릎(진입)→중간 블록 | 디플렉트·무장해제 관통 0m PASS, 진입 없는 팔꿈치는 리치 0.50m < 간격 1.9m miss FAIL |
+
+2026-12-18 추가 13종(chinese-jian, chinese-dao, taiji-jian,
+german-longsword, italian-longsword, spanish-destreza, rapier,
+haedong-geomdo, joseon-sebeop, polish-saber, kilij, talwar,
+krabi-krabong)은 각 SKILL.md의 DSL 예시(선언+검격 어휘)를 엔진으로
+실행해 `unsupported=[]`, 전 교환 관통 0m PASS를 확인했다.
