@@ -93,3 +93,9 @@ german-longsword, italian-longsword, spanish-destreza, rapier,
 haedong-geomdo, joseon-sebeop, polish-saber, kilij, talwar,
 krabi-krabong)은 각 SKILL.md의 DSL 예시(선언+검격 어휘)를 엔진으로
 실행해 `unsupported=[]`, 전 교환 관통 0m PASS를 확인했다.
+
+## License
+
+PolyForm Noncommercial License 1.0.0. Noncommercial use only.
+Commercial use is permitted only with prior written permission from the copyright holder.
+상업 이용은 저작권자 서면 허가 시에만 가능하다. See [LICENSE](LICENSE).
