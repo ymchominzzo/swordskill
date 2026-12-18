@@ -11,7 +11,7 @@
 
 ## 공격 궤적
 
-- 찌르기(투셰): 팔을 먼저 펴고 런지로 거리를 채운다. 궤적은 직선.
+- 찌르기: 팔을 먼저 펴고 런지로 거리를 채운다. 궤적은 직선. 유효타가 되면 투셰로 선언된다.
 - 디세즈망: 상대 칼날을 작은 원으로 피해 찌르기. 손목만으로 움직인다.
 - 바트망: 상대 칼날을 쳐서 궤적을 열고 찌른다.
 - 플레슈: 몸을 던지듯 달려들며 찌르기. 실패하면 크게 열린다.
@@ -43,15 +43,15 @@ physics preset=realistic
 actor B = biped(mass=65, scale=1.0)
 prop epee = rigid(mass=0.8)
 attach(epee, B.hand_r)
-B at(1.2, 0)
+B at(0.95, 0)
 over(0.0..0.3) B | move(dir=-x, speed=3.0)
 ```
 
-목표 문법(엔진 미지원, 설계 의도 표기):
+실행 가능한 검격 어휘(엔진 지원, 상대 개체 선언 필요):
 
 ```
-B | stance(engarde) | thrust(target=torso, lunge=true)
-A | parry(contact=forte) | riposte(target=torso)
+B | stance(engarde) | thrust(target=torso, lunge=true, blade=0.9, dur=0.28)
+A | parry(contact=forte, delay=0.08) | riposte(target=torso, lunge=true, blade=0.9, dur=0.28)
 ```
 
 ## lint 주의점

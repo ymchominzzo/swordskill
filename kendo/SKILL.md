@@ -46,15 +46,15 @@ physics preset=realistic
 actor A = biped(mass=70, scale=1.0)
 prop shinai = rigid(mass=0.5)
 attach(shinai, A.hand_r)
-A at(-1.2, 0)
+A at(-0.95, 0)
 over(0.0..0.4) A | move(dir=+x, speed=2.5)
 ```
 
-목표 문법(엔진 미지원, 설계 의도 표기):
+실행 가능한 검격 어휘(엔진 지원, 상대 개체 선언 필요):
 
 ```
-A | stance(chudan) | strike(target=head, arc=vertical, fumikomi=true)
-B | parry(contact=mid_blade) | strike(target=wrist)
+A | stance(chudan) | strike(target=head, arc=vertical, fumikomi=true, blade=1.15, dur=0.32)
+B | parry(contact=mid_blade, delay=0.08)
 ```
 
 ## lint 주의점

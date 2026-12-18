@@ -42,13 +42,15 @@ physics preset=cinematic
 actor C = biped(mass=70, scale=1.0)
 prop katana = rigid(mass=1.0)
 attach(katana, C.hip_l)
-C at(-1.5, 0)
+C at(-0.9, 0)
 ```
 
-목표 문법(엔진 미지원, 설계 의도 표기):
+실행 가능한 검격 어휘(엔진 지원, 상대 개체 선언 필요):
 
 ```
-C | draw_cut(target=wrist, arc=horizontal) | cut_down(target=head)
+C | draw_cut(target=wrist, arc=horizontal, blade=0.75, dur=0.22, step=0.5)
+D | parry(contact=mid_blade, delay=0.10)
+C | cut_down(target=head, blade=0.75, dur=0.35, step=0.5)
 C | chiburi() | noto()
 ```
 

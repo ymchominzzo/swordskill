@@ -45,15 +45,15 @@ physics preset=realistic
 actor D = biped(mass=80, scale=1.0)
 prop longsword = rigid(mass=1.5)
 attach(longsword, D.hand_r)
-D at(1.4, 0)
+D at(0.9, 0)
 over(0.0..0.5) D | move(dir=-x, speed=2.0)
 ```
 
-목표 문법(엔진 미지원, 설계 의도 표기):
+실행 가능한 검격 어휘(엔진 지원, 상대 개체 선언 필요):
 
 ```
-D | guard(ochs) | thrust(target=face)
-A | versetzen(contact=mid_blade) | winden() | thrust(target=torso)
+D | guard(ochs) | thrust(target=face, blade=1.1, dur=0.30)
+A | versetzen(contact=mid_blade, delay=0.10) | winden() | thrust(target=torso, blade=1.1, dur=0.30)
 ```
 
 ## lint 주의점

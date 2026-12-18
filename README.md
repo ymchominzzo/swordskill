@@ -33,8 +33,8 @@ prop swordA = rigid(mass=0.5)
 prop swordB = rigid(mass=0.5)
 attach(swordA, A.hand_r)
 attach(swordB, B.hand_r)
-A at(-1.2, 0)
-B at(1.2, 0)
+A at(-0.95, 0)
+B at(0.95, 0)
 ```
 
 4. 번갈아 수를 둔다. 한 수가 끝나면 상대는 `inspect`로 궤적·접촉·lint 결과를
@@ -48,8 +48,19 @@ B at(1.2, 0)
 - 각 SKILL.md의 동작 어휘는 공개된 검술 원리를 동작 패턴으로 추상화한 것이다.
   특정 저작물의 문장·도판을 옮기지 않는다.
 - 실전 효능을 보장하지 않는다. 이것은 연출·시뮬레이션용 동작 어휘다.
-- Choreo 현재 프로토타입은 DSL 부분집합만 파싱한다. `strike`/`block` 같은
-  검격 동사는 아직 엔진 미지원이며 `unsupported`로 반환된다. 각 SKILL.md의
-  DSL 예시는 목표 문법과 현재 파싱 가능한 선언을 구분해 표기한다.
+- Choreo 엔진은 검격 어휘 `strike`/`thrust`/`draw_cut`/`cut_down`/`riposte`와
+  `parry`/`versetzen`, 자세 선언 `stance`/`guard`/`chiburi`/`noto`/`winden`을
+  파싱·실행한다. 판정은 2D 근사와 가정 상수(몸 반폭 0.25m, 팔 리치 0.7m 등)
+  기반이며 실측이 아니다. 미지원 문법은 `unsupported`로 반환된다.
 - 물리 다이얼(realistic/cinematic/cartoon)로 불가능한 연출의 정도를 조절한다.
   lint는 막는 게 아니라 위반 정도를 수치로 보여주는 것이 기본이다.
+
+## 검증 (2026-12-18 실행)
+
+Choreo 엔진 `test_duel.py`로 두 매치를 실제 실행한 결과. 가정 상수 기반
+2D 근사이며 실전 판정이 아니다. 상세는 `examples/matches.md`.
+
+| 매치 | 교환 | lint 결과 |
+|---|---|---|
+| kendo vs fencing | 머리 베기→포르테 빠라드, 리포스트→중간 블록, 손목 베기→칼끝 블록 | 앞 2교환 관통 0m PASS, 칼끝(param 0.95) 블록은 접촉 경고 + 관통 0.060m FAIL |
+| iaido vs hema | 발도 베기→늦은 버셋젠, 찌르기→블록, 내려베기→포르테 블록, 베기→늦은 블록 | 발도 베기 관통 0.240m FAIL(블록 지연 0.30s > 베기 0.22s), 중간 2교환 PASS, 마지막 관통 0.150m FAIL |
