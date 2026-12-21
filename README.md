@@ -28,6 +28,7 @@ swordskill/
   talwar/SKILL.md          탈와르 (인도 곡도)
   krabi-krabong/SKILL.md   크라비 크라봉 (태국)
   kali-dual/SKILL.md       칼리 쌍무기 (필리핀, 쌍단검/쌍막대)
+  motion-chain/SKILL.md    공통 기구학 — 운동 사슬·그립·칼집 클리어런스 잠금
 ```
 
 쌍검류 보류 해제 (2026-12-18): Choreo 엔진에 다중 얽힘 판정이
@@ -96,6 +97,17 @@ german-longsword, italian-longsword, spanish-destreza, rapier,
 haedong-geomdo, joseon-sebeop, polish-saber, kilij, talwar,
 krabi-krabong)은 각 SKILL.md의 DSL 예시(선언+검격 어휘)를 엔진으로
 실행해 `unsupported=[]`, 전 교환 관통 0m PASS를 확인했다.
+
+## 운동 사슬·그립·칼집 클리어런스 잠금 (2026-12-21)
+
+유파 공통으로 생성 전에 잠그는 기구학 규칙은 `motion-chain/SKILL.md`에 모았다.
+어느 유파 `SKILL.md`를 로드하든 함께 확인한다.
+
+- **골반 구동 운동 사슬**: 회전 속도·힘 정점이 `골반(pelvis) → 어깨(shoulders) → 팔(arm) → 칼끝(blade tip)` 순서로 순차 전달되도록 구동·리타이밍한다. 손목·팔만 휘두르는 가벼운 칼질을 막는다.
+- **포즈 시트 실루엣·그립 잠금**: 임팩트/피크 포즈에서 어깨–팔–칼끝 일직선(팔꿈치 붕괴 방지), 엄지 방향·칼날(edge) 방향·왼손 칼집 고정을 생성 전에 잠근다.
+- **칼집 클리어런스(Scabbard Clearance)**: 베기 동작 시작 전에 칼날이 칼집에서 완전히 빠져나왔는지 확인한다(관통·클리핑 방지).
+- **프레임·타이밍 검수**: 24fps 1프레임(약 0.017초) 창의 팔꿈치 스냅백 같은 순간 꺾임, 그립 연속성, 운동 사슬 순서를 프레임 단위로 확인한다.
+- Choreo 대응: `prompt_compile`의 `motion_chain` 린트(`motion_chain_wrist_driven`, `motion_decompose_distal_only` 등)와 `keyframe_loop`(프리비즈→키프레임 역추출 루프)가 같은 어휘를 쓴다. `choreo/README.md`의 "운동 사슬·프리비즈→키프레임 역추출 루프" 절 참고.
 
 ## 추적·컴파일·검수 경계 (2026-12-18 보강)
 
