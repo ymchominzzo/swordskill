@@ -1,13 +1,16 @@
 # swordskill
 
-검술 유파별 동작 어휘를 에이전트 스킬로 정의한 공개 레포.
+검술 유파별 동작 어휘를 에이전트 스킬로 정의한 공개 레포. 2026-12-22에 무기·맨몸 11종을 더해 **32개 `SKILL.md`**를 세 직군으로 묶는다.
 심판은 [Choreo MCP](https://github.com/ymchominzzo/choreo)가 맡는다.
 Choreo는 동작 설계 언어 엔진으로, 개체·부착 계층·충돌 운동량·lint(관통/접촉 지점/인과 순서)를 결정론적으로 판정한다.
 
-## 구조
+**레포 이름은 `swordskill` 그대로 유지한다(호환).** 법적 고지 `WK-LIC-20261221-01`과 `film-pipeline-mcp`가 이 레포 이름을 그대로 참조하므로, 검술 외 무기·맨몸 11종이 추가된 뒤에도 이름을 바꾸지 않는다.
+
+## 구조 — 32 SKILL.md (검술·공통 21 / 무기·하이브리드 4 / 맨몸·무술 7)
 
 ```
 swordskill/
+  [검술·공통 21]
   kendo/SKILL.md     검도
   fencing/SKILL.md   펜싱 (포일/에페/사브르 공통 원리)
   iaido/SKILL.md     거합
@@ -29,6 +32,21 @@ swordskill/
   krabi-krabong/SKILL.md   크라비 크라봉 (태국)
   kali-dual/SKILL.md       칼리 쌍무기 (필리핀, 쌍단검/쌍막대)
   motion-chain/SKILL.md    공통 기구학 — 운동 사슬·그립·칼집 클리어런스 잠금
+
+  [무기·하이브리드 4]  (2026-12-22)
+  sword-shield/SKILL.md  검방술 (검 + 방패 이중 도구)
+  polearm/SKILL.md       창술 (장병기: 창·폴암)
+  bayonet/SKILL.md       총검술 (소총 + 총검 · 사격 ↔ 근접 전환)
+  firearms/SKILL.md      사격술 (권총·카빈·산탄총)
+
+  [맨몸·무술 7]  (2026-12-22)
+  unarmed/SKILL.md       일반격투 (무기 없음 · 타격·클린치, 가라데 프리셋 포함)
+  boxing/SKILL.md        복싱
+  taekwondo/SKILL.md     태권도
+  wushu/SKILL.md         우슈
+  bjj/SKILL.md           주짓수·그래플링 (저오클루전 AI 영상 제약형)
+  wing-chun/SKILL.md     영춘권
+  jeet-kune-do/SKILL.md  절권도
 ```
 
 쌍검류 보류 해제 (2026-12-18): Choreo 엔진에 다중 얽힘 판정이
@@ -72,9 +90,10 @@ B at(0.95, 0)
 - 실전 효능을 보장하지 않는다. 이것은 연출·시뮬레이션용 동작 어휘다.
 - Choreo 엔진은 검격 어휘 `strike`/`thrust`/`draw_cut`/`cut_down`/`riposte`,
   근접 박투 `punch`/`elbow`/`knee`/`pommel`/`shield_bash`/`grapple`/`net_cast`,
-  방어 `parry`/`versetzen`/`deflect`/`shield_block`/`disarm`,
+  창 `spear`, 방어 `parry`/`versetzen`/`deflect`/`shield_block`/`disarm`,
   자세 선언 `stance`/`guard`/`chiburi`/`noto`/`winden`/`clinch`/`escape`/
-  `shield_guard`/`ready`를 파싱·실행한다. 근접 어휘는 자체 리치 기본값
+  `shield_guard`/`ready`를 파싱·실행한다. 발차기(`kick`)·사격(`shoot`)은 결투 DSL이 아니라
+  choreo `action_blocking` 선언(`validate_blocking`)의 어휘다. 근접 어휘는 자체 리치 기본값
   (elbow 0.50m 등)이 있어 `step=` 진입 없이는 miss로 판정된다. 판정은 2D 근사와 가정 상수(몸 반폭 0.25m, 팔 리치 0.7m 등)
   기반이며 실측이 아니다. 미지원 문법은 `unsupported`로 반환된다.
 - 물리 다이얼(realistic/cinematic/cartoon)로 불가능한 연출의 정도를 조절한다.
@@ -98,6 +117,19 @@ haedong-geomdo, joseon-sebeop, polish-saber, kilij, talwar,
 krabi-krabong)은 각 SKILL.md의 DSL 예시(선언+검격 어휘)를 엔진으로
 실행해 `unsupported=[]`, 전 교환 관통 0m PASS를 확인했다.
 
+### 검증 (2026-12-22 실행) — 32종
+
+swordskill 레포에는 자체 스크립트가 없다(마크다운 스킬 팩). README가 심판으로 선언한 Choreo 엔진으로 32종 전부를 검증했다:
+`engine.parse`/`engine.evaluate`(결투 DSL) + `action_blocking.validate_blocking`(사격·발차기 선언, verdict/1).
+
+| 구분 | 대상 | 결과 |
+|---|---|---|
+| 신규 10종 결투 DSL (unarmed, sword-shield, polearm, bayonet, boxing, wushu, bjj, wing-chun, jeet-kune-do, taekwondo 보조) | SKILL.md 선언+action 블록 | 전부 `passed=True`, `unsupported=[]`, 관통 0m, lint error 0·warning 0 |
+| 신규 5종 액션 블로킹 선언 (firearms, bayonet, taekwondo, bjj, jeet-kune-do) | JSON 선언 | 전부 `passed=True`, error 0·warning 0 |
+| 신규 1종 (firearms) | 사격 구간 | 결투 DSL에 사격 verb가 없어 액션 블로킹 선언으로만 검증 |
+| 기존 21종 | 변경 없음 | 전후 기록 동일 (회귀 0) — 12-18 결과 그대로(kendo·fencing·iaido·hema의 action 조각은 상대 배우 미선언, gladiator·kali-dual·krav-maga는 의도된 관통 예시) |
+| Choreo 테스트 스위트 | `test_*.py` 18개 | 18/18 OK (엔진·린터 미변경 확인) |
+
 ## 운동 사슬·그립·칼집 클리어런스 잠금 (2026-12-21)
 
 유파 공통으로 생성 전에 잠그는 기구학 규칙은 `motion-chain/SKILL.md`에 모았다.
@@ -108,6 +140,28 @@ krabi-krabong)은 각 SKILL.md의 DSL 예시(선언+검격 어휘)를 엔진으�
 - **칼집 클리어런스(Scabbard Clearance)**: 베기 동작 시작 전에 칼날이 칼집에서 완전히 빠져나왔는지 확인한다(관통·클리핑 방지).
 - **프레임·타이밍 검수**: 24fps 1프레임(약 0.017초) 창의 팔꿈치 스냅백 같은 순간 꺾임, 그립 연속성, 운동 사슬 순서를 프레임 단위로 확인한다.
 - Choreo 대응: `prompt_compile`의 `motion_chain` 린트(`motion_chain_wrist_driven`, `motion_decompose_distal_only` 등)와 `keyframe_loop`(프리비즈→키프레임 역추출 루프)가 같은 어휘를 쓴다. `choreo/README.md`의 "운동 사슬·프리비즈→키프레임 역추출 루프" 절 참고.
+
+## 확장 (2026-12-22): 무기·하이브리드 4 + 맨몸·무술 7 = 11종
+
+기존 21종(검술·공통)에 11종을 더해 32종이 됐다. 새 11종도 기존 유파와 같은 `SKILL.md` 형식을 따른다(자세·궤적·방어·풋워크·타이밍·Choreo DSL 예시·lint 주의점·상대 유파 대응 · 한국어).
+
+| 폴더 | 국문명 | 핵심 어휘·잠금 규칙 |
+|---|---|---|
+| `unarmed/` | 일반격투 | 무기·그립 없음. 접촉점(주먹·팔꿈치·무릎·정강이). `골반→어깨→힙→팔다리` 운동 사슬, 가드·클린치·거리, 질량 비례 반동, 무기 소환·드리프트 금지. **가라데(karate) 프리셋 포함**(직선 정권·낮은 자세·기합·스냅, 별도 파일 없음) |
+| `sword-shield/` | 검방술 | 우세손 검 + 반대손 방패 이중 도구. 방패 가드·디플렉트·밀기(`shield_bash`) 벡터와 도구 독립 추적, 방패의 가슴·얼굴 클리핑·실루엣 가림 금지, 그립 연속성 |
+| `polearm/` | 창술 | 장병기 긴 리치(`thrust(blade=1.7~1.8)`, `spear` verb 2.5m). 두 손 미끄럼 그립(앞 안내손·뒤 동력손), 지렛대 반동·찌르기/쓸어치기/걸기 전환, 벽·복도·기둥 클리어런스 |
+| `bayonet/` | 총검술 | 사격 ↔ 근접 모드 전환(사격 자세·총검 자세·전환 키프레임). 총열 사선 연속성·진영 분리, 스톡/앞몸통 두 손 그립, `attach(bayonet, rifle)` |
+| `firearms/` | 사격술 | 권총·카빈·산탄총 기본기. 보어 축·`손목→팔꿈치→어깨→몸통` 반동 사슬, 진영 분리·사선 차단(아군 오사 금지), 실물 스케일 탄피·방출 방향(주먹만 한 탄피 금지), 재장전·불발(탭–랙) 키프레임, 무기 순간이동·복제 금지 |
+| `boxing/` | 복싱 | 하이 가드·필리 셀, 잽–크로스–훅–어퍼컷, 위빙·슬리핑, 턱 고정, `골반→어깨→주먹` 스냅 반동, 피벗 풋워크 |
+| `taekwondo/` | 태권도 | 긴 사거리 발차기(앞·돌려·옆·뒤·회전), 지지발 피벗·힙 턴오버, 체임버–익스텐드–리체임버 사이클, 공중 기술 균형·착지 경고 |
+| `wushu/` | 우슈 | 낮은 자세(활보·마보·허보·부보), 원형 궤적 권·장, 몸통 토크, 넓은 실루엣 가독성 |
+| `bjj/` | 주짓수·그래플링 | **저오클루전 AI 영상 제약형**: 바닥 완전 얽힘 금지(분신·팔다리 복제·몸통 병합 방지). 스탠딩 클린치·싱글렉/더블렉 태클 진입, **2-앵커 실루엣 분리**·옷 색 대비 |
+| `wing-chun/` | 영춘권 | 좁은 중심선 가드·세로 연쇄직권(양손 교대), 삼각보, 전완·손목 교착(치사오) 연속성과 손 교체 금지(phantom hand swap 방지) |
+| `jeet-kune-do/` | 절권도 | 강한 쪽 리드 스탠스, 끊는 스톱킥(`oblique kick`)·손끝 찌르기, 끊는 타이밍(상대 시작 순간), 끊는 리듬의 한 번 폭발 진입 + 즉시 이탈, 제로 윈드업 |
+
+검증 레이어 안내(2026-12-22): Choreo 결투 DSL(`engine.py`)은 검격·근접 어휘(`punch`/`elbow`/`knee`/`grapple`/`clinch`/`shield_block`/`shield_bash`/`thrust`/`strike`, 창 `spear` 등)를 파싱하지만
+**발차기(`kick`)·사격(`shoot`) verb는 없다**(`unsupported`로 반환). 그래서 발차기·사격·총검 전환 구간은 choreo `action_blocking` 선언(`validate_blocking`, verdict/1)으로 검증한다(진영 `faction`, 인물 고정, 근접 접촉 거리 0.5~1.0m, 오사 차단, off-hand 고정, 과장 트리거, 물리 인과 3박자).
+해당 5종(firearms·bayonet·taekwondo·bjj·jeet-kune-do)은 `SKILL.md`에 JSON 선언 예시를 함께 둔다.
 
 ## 추적·컴파일·검수 경계 (2026-12-18 보강)
 
