@@ -28,6 +28,9 @@
 - 탑은 한쪽 무릎을 상대 골반 옆(3/4 측면)에 두고, 가드는 발로 상대 골반을 밀어(GTFO) 몸통 사이 거리를 만든다.
 - `action_blocking` 선언으로 진영(주연 ally / 상대 enemy)·`silhouette`·`colors` 대비를 명시한다
   (여기서 enemy는 주연의 상대 선수를 뜻한다).
+- 3D 프리비즈: `choreo_previz_bundle(passes='openpose,id_mask,blade')` 기본 `mask_occluded=True`·
+  `occlusion_margin_m=0.12`(m)가 앞 엔티티에 가린 키포인트를 `None`으로 지우고, `id_mask` 패스가
+  두 앵커의 가림을 픽셀 단위로 분리한다.
 
 ## 자세 (스탠딩)
 

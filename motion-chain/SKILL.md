@@ -63,6 +63,19 @@ B | parry(contact=mid_blade, delay=0.10) | thrust(target=chest, blade=0.75, dur=
 A | parry(contact=forte, delay=0.09)
 ```
 
+## 회전 채널·링크 정점 (Choreo `gnm-pose-track/1`)
+
+- 체인 정점 시각은 `gnm_bridge.fk_track`이 남기는 `local_rotations_xyzw`·`local_angular_speeds`에서
+  `motion_chain.link_peaks(track)`로 뽑아 `chain`에 그대로 넣는다. 월드 위치 속도로 뽑으면
+  `motion_chain_wrist_driven` 오탐이 난다(루트 정지·부모 기여 혼입 — 실측 함정).
+- 회전 채널은 `local_rotations_xyzw`·`world_rotations_xyzw`(단위 쿼터니언 xyzw, 관례
+  `world_aligned_local`, 클램프 없음). 위치만으로는 알 수 없는 뼈축 둘레 roll/twist가 여기에 남는다 —
+  "엄지 방향·칼날(edge) 방향 고정"을 손 관절 뼈축(로컬 축 2) 롤로, "왼손 칼집" 그립을 `hand` 관절로 표현한다.
+- BVH(`previz_3d.export_bvh`)의 `rotation_source`는 `native_local_rotations`(네이티브 로컬 회전 직접) 또는
+  `reconstructed_from_positions`(위치 최단호 복원, 트위스트 0). 트랙 회전 채널이 있으면 전자를 쓴다.
+- 가림: `choreo_previz_bundle` 기본 `mask_occluded=True`·`occlusion_margin_m=0.12`(m)가 앞 엔티티가 가린
+  키포인트를 `None`으로 지우고, `blade_layer`/`render_blade_layer_occluded_png`가 앞 몸통 뒤 칼날 픽셀을 자른다.
+
 ## lint 주의점
 
 - 관통·접촉 지점·인과 순서는 유파 SKILL.md의 lint 주의점을 따른다.

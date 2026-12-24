@@ -83,6 +83,46 @@ B at(0.95, 0)
 5. `export`로 타임라인 JSON과 렌즈 투영 프레임을 뽑아 프리비즈·영상 생성
    레퍼런스로 쓴다.
 
+### Choreo MCP 도구 12개
+
+`eval`, `check`, `inspect`, `tx`, `export`, `vector_layer_presets`, `vector_layers_lint`,
+`vector_layers_eval`, `vector_layers_compile`, `action_blocking_lint`, `action_blocking_compile`,
+`choreo_previz_bundle`.
+`eval`/`check`는 결투 DSL, `action_blocking_lint`/`action_blocking_compile`은 `action_blocking` 선언(verdict/1),
+`choreo_previz_bundle`은 무상태 3D 프리비즈 번들(ControlNet 가이드 PNG + BVH)을 맡는다.
+
+### 좌표·카메라 규약 (`camera_convention`)
+
+예시 좌표는 월드 좌표(x·y·z, m, y=위)이고 카메라는 **+z를 본다**(기본 `(0,2,-20)`, `zc<=0.01`은 `behind_camera`).
+화면 좌우는 `camera_convention`이 정한다:
+
+- `legacy` — `engine.export`/`engine.project`/`engine.build_frames` 기본. +x = 화면 오른쪽(좌우 반전 거울상).
+  이 팩 예시의 `A at(-0.95)`는 legacy에서 화면 왼쪽이다.
+- `physical` — `controlnet_export`·`previz_bundle`·`previz_3d`(BVH) 기본. 물리 핀홀 카메라(좌우 비반전,
+  GNM +x=인물 왼쪽 유지). 같은 장면이 legacy와 좌우 거울이 되어 `A at(-0.95)`는 physical에서 **화면 오른쪽**에 온다.
+
+새 3D/ControlNet 작업은 `physical` 고정을 권장한다.
+
+### `blade=N` → `blade_tip` → 공유 Z-버퍼 칼날 (1홉 브리지)
+
+- 2D 결투 DSL의 `blade=N`은 칼날 길이(m)·리치 가산 스칼라다(유파별 0.15~1.8, 창 `spear` 2.5).
+- 3D에서는 `gnm_bridge.default_links(side='right', blade_length_m=N)`로 `gnm-pose-track/1`에
+  `blade_tip` 링크(`hand`·`aim`·`length_m`)를 만들면, `choreo_previz_bundle`/`controlnet_export`가
+  손 관절→칼끝 원기둥 캡슐(기본 반지름 0.02m, `blade_radius_m`로 조정)을 **공유 Z-버퍼**에 자동 래스터화한다.
+  `render_blade_layer_occluded_png`는 앞 엔티티(예: 앞사람 몸통)가 가린 칼날 픽셀을 지운 별도 블레이드 레이어를 낸다.
+- `blade={start,end,radius_m}`(엔티티-로컬 GNM 월드 좌표, `offset`은 래스터 시 가산)와 `blade=N`은 다른 층이다 —
+  전자는 3D 직접 지정, 후자는 2D 결투 DSL 스칼라.
+
+### 회전 채널·가림
+
+- `gnm-pose-track/1`의 `local_rotations_xyzw`·`world_rotations_xyzw`(단위 쿼터니언 xyzw, 관례
+  `world_aligned_local`, 뼈축 둘레 roll/twist 보존, **클램프 없음**)에 위치만으로는 안 보이는 그립의
+  엄지 방향·칼날(edge) 방향(손 관절 뼈축 로컬 축 2 롤)이 남는다. BVH `rotation_source`는
+  `native_local_rotations` | `reconstructed_from_positions`.
+- 다중 인물 가림: `choreo_previz_bundle` 기본 `mask_occluded=True`·`occlusion_margin_m=0.12`(m)가
+  앞 엔티티가 가린 키포인트를 `None`으로 지우고, `blade_layer`(또는 `render_blade_layer_occluded_png`)가
+  앞사람 뒤 칼날을 잘라낸다.
+
 ## 규칙
 
 - 각 SKILL.md의 동작 어휘는 공개된 검술 원리를 동작 패턴으로 추상화한 것이다.
