@@ -1,12 +1,12 @@
 # swordskill
 
-검술 유파별 동작 어휘를 에이전트 스킬로 정의한 공개 레포. 2026-12-22에 무기·맨몸 11종을 더해 **32개 `SKILL.md`**를 세 직군으로 묶는다.
+검술 유파별 동작 어휘를 에이전트 스킬로 정의한 공개 레포. 2026-12-22에 무기·맨몸 11종, 2026-12-24에 맨몸·무술 6종을 더해 **38개 `SKILL.md`**를 세 직군으로 묶는다.
 심판은 [Choreo MCP](https://github.com/ymchominzzo/choreo)가 맡는다.
 Choreo는 동작 설계 언어 엔진으로, 개체·부착 계층·충돌 운동량·lint(관통/접촉 지점/인과 순서)를 결정론적으로 판정한다.
 
-**레포 이름은 `swordskill` 그대로 유지한다(호환).** 법적 고지 `WK-LIC-20261221-01`과 `film-pipeline-mcp`가 이 레포 이름을 그대로 참조하므로, 검술 외 무기·맨몸 11종이 추가된 뒤에도 이름을 바꾸지 않는다.
+**레포 이름은 `swordskill` 그대로 유지한다(호환).** 법적 고지 `WK-LIC-20261221-01`과 `film-pipeline-mcp`가 이 레포 이름을 그대로 참조하므로, 검술 외 무기·맨몸 17종이 추가된 뒤에도 이름을 바꾸지 않는다.
 
-## 구조 — 32 SKILL.md (검술·공통 21 / 무기·하이브리드 4 / 맨몸·무술 7)
+## 구조 — 38 SKILL.md (검술·공통 21 / 무기·하이브리드 4 / 맨몸·무술 13)
 
 ```
 swordskill/
@@ -39,7 +39,7 @@ swordskill/
   bayonet/SKILL.md       총검술 (소총 + 총검 · 사격 ↔ 근접 전환)
   firearms/SKILL.md      사격술 (권총·카빈·산탄총)
 
-  [맨몸·무술 7]  (2026-12-22)
+  [맨몸·무술 13]  (2026-12-22 / 2026-12-24)
   unarmed/SKILL.md       일반격투 (무기 없음 · 타격·클린치, 가라데 프리셋 포함)
   boxing/SKILL.md        복싱
   taekwondo/SKILL.md     태권도
@@ -47,6 +47,12 @@ swordskill/
   bjj/SKILL.md           주짓수·그래플링 (저오클루전 AI 영상 제약형)
   wing-chun/SKILL.md     영춘권
   jeet-kune-do/SKILL.md  절권도
+  dutch-kickboxing/SKILL.md 네덜란드 킥복싱 (타이트 가드·로우킥 피니시)
+  lethwei/SKILL.md       레트웨이 (9무기·헤드버트)
+  pencak-silat/SKILL.md  펜칵 실라트 (저자세·각도 진입·쓸기)
+  capoeira/SKILL.md      카포에라 (징가·회피 아크·회전 발차기)
+  judo/SKILL.md          유도 (그립·메치기·낙법)
+  martial-arts-tricking/SKILL.md 마샬아츠 트리킹 (셋업·회전축·착지)
 ```
 
 쌍검류 보류 해제 (2026-12-18): Choreo 엔진에 다중 얽힘 판정이
@@ -170,6 +176,14 @@ swordskill 레포에는 자체 스크립트가 없다(마크다운 스킬 팩). 
 | 기존 21종 | 변경 없음 | 전후 기록 동일 (회귀 0) — 12-18 결과 그대로(kendo·fencing·iaido·hema의 action 조각은 상대 배우 미선언, gladiator·kali-dual·krav-maga는 의도된 관통 예시) |
 | Choreo 테스트 스위트 | `test_*.py` 18개 | 18/18 OK (엔진·린터 미변경 확인) |
 
+### 검증 (2026-12-24 실행) — 38종
+
+| 구분 | 대상 | 결과 |
+|---|---|---|
+| 신규 6종 결투 DSL (dutch-kickboxing, lethwei, pencak-silat, capoeira, judo, martial-arts-tricking 보조) | SKILL.md 선언+action 블록 | 전부 `passed=True`, `unsupported=[]`, 관통 0m, lint error 0·warning 0. frame 0 가시 2/2, 카메라 `(0,2,-20)`(−z에서 +z를 봄), 3D `at(x,0,0)` 좌표 |
+| 신규 6종 액션 블로킹 선언 | JSON 선언 | 전부 `passed=True`, error 0·warning 0 |
+| 기존 32종 | 변경 없음 | 전후 기록 동일 (회귀 0) — 12-22 결과 그대로(4개 기존 예시는 의도된 unsupported/관통) |
+
 ## 운동 사슬·그립·칼집 클리어런스 잠금 (2026-12-21)
 
 유파 공통으로 생성 전에 잠그는 기구학 규칙은 `motion-chain/SKILL.md`에 모았다.
@@ -201,7 +215,34 @@ swordskill 레포에는 자체 스크립트가 없다(마크다운 스킬 팩). 
 
 검증 레이어 안내(2026-12-22): Choreo 결투 DSL(`engine.py`)은 검격·근접 어휘(`punch`/`elbow`/`knee`/`grapple`/`clinch`/`shield_block`/`shield_bash`/`thrust`/`strike`, 창 `spear` 등)를 파싱하지만
 **발차기(`kick`)·사격(`shoot`) verb는 없다**(`unsupported`로 반환). 그래서 발차기·사격·총검 전환 구간은 choreo `action_blocking` 선언(`validate_blocking`, verdict/1)으로 검증한다(진영 `faction`, 인물 고정, 근접 접촉 거리 0.5~1.0m, 오사 차단, off-hand 고정, 과장 트리거, 물리 인과 3박자).
-해당 5종(firearms·bayonet·taekwondo·bjj·jeet-kune-do)은 `SKILL.md`에 JSON 선언 예시를 함께 둔다.
+해당 5종(firearms·bayonet·taekwondo·bjj·jeet-kune-do)과 2026-12-24 추가 6종(dutch-kickboxing·lethwei·pencak-silat·capoeira·judo·martial-arts-tricking)은 `SKILL.md`에 JSON 선언 예시를 함께 둔다.
+
+## 확장 (2026-12-24): 맨몸·무술 6종 = 38종
+
+기존 32종에 맨몸·무술 6종을 더해 38종이 됐다(검술·공통 21 / 무기·하이브리드 4 / 맨몸·무술 13). 새 6종도 기존 유파와 같은 `SKILL.md` 형식을 따른다(자세·궤적·방어·풋워크·타이밍·Choreo DSL 예시·action_blocking JSON·lint 주의점·상대 유파 대응 · 한국어).
+
+| 폴더 | 국문명 | 핵심 어휘·잠금 규칙 |
+|---|---|---|
+| `dutch-kickboxing/` | 네덜란드 킥복싱 | 하이 타이트 가드·전진 압박. 잽–크로스–훅 뒤 반대쪽 하드 로우킥(`hook→low kick`, `cross→hook→low kick`) 피니시, 클린치 무릎 진입. 주먹만 쓰는 복싱과 구분 |
+| `lethwei/` | 레트웨이 | 맨손·테이핑, 9무기(양손·양팔꿈치·양무릎·양정강이·머리). 목덜미 클린치 팔꿈치·무릎, 0.5~0.75m 포켓 헤드버트, 낮은 접지·질량 비례 반동. 무에타이(8무기)·복싱과 구분 |
+| `pencak-silat/` | 펜칵 실라트 | 낮은 `sikap pasang`·8방향 `langkah`, 손바닥 `tampar`·팔꿈치 `sikut`, inside-angle trapping(`kontrol`), `sapu` 쓸기 테이크다운. 손 교체 금지, 선택 단검 한 자루는 `prop`/`attach` 선언 시만. 영춘권·칼리 쌍무기와 구분 |
+| `capoeira/` | 카포에라 | 연속 `ginga` 스웨이, `esquiva`/`negativa` 낮은 회피, `meia lua de compasso`·`armada` 회전 발차기, `au`/`macaco` 아크로바틱은 모멘텀 연결 시만. 손짚기·착지 프레임 필수 |
+| `judo/` | 유도 | 스탠딩 그립 `kumi-kata` → `kuzushi` → `tsukuri` → `kake`. `seoi-nage`·`osoto-gari`·`uchi-mata`, 낙법 `ukemi` 피니시. 바닥 얽힘 금지(주짓수와 구분) |
+| `martial-arts-tricking/` | 마샬아츠 트리킹 | 셋업 스텝/피벗 → 회전축 → 이륙 → `540 kick`/`720 kick`/`corkscrew` → 착지 회복 → 다음 타격 모멘텀 전달. 과장은 하드 차단 아닌 경고·`physics preset` 다이얼(P0~P4) |
+
+## 8종 혼합 거리 전환표 (2026-12-24)
+
+여러 맨몸 유파를 한 컷에 섞을 때는 한 프레임에 모든 스타일을 우겨 넣지 말고, 거리 단계를 한 번에 하나씩 넘긴다.
+각 단계의 대표 유파가 그 거리의 주인이 되고, 다음 단계로는 전환 동작(`langkah`·쓸기·그립·착지)을 명시한 프레임을 거쳐 넘어간다.
+
+| 거리 단계 | 대표 유파 | 그 거리의 주 동작 | 다음 단계로 넘기는 전환 | 피해야 할 혼합 |
+|---|---|---|---|---|
+| 원거리 타격 | `taekwondo` | 체임버–익스텐드–리체임버 발차기, 지지발 피벗 | 사선 스텝으로 중거리 진입 또는 이탈 | 중거리 주먹 콤보와 같은 박자에 섞기 |
+| 중거리 압박 | `dutch-kickboxing`, `boxing` | 하이 가드·잽–크로스–훅, 반대쪽 로우킥 피니시 | 로우킥 후 스텝 인/아웃, 클린치 진입 | 복싱 가드 없이 회전 발차기를 바로 시도 |
+| 저자세 진입/회피 | `pencak-silat`, `capoeira` | `sikap pasang`/`langkah` 사선 진입, `ginga`/`esquiva`/`negativa` | 쓸기·트래핑 후 클린치/메치기, 착지 후 `ginga` 복귀 | 두 유파의 낮은 자세를 한 프레임에 겹치기 |
+| 클린치/9무기 | `lethwei` | 목덜미 그립, 팔꿈치·무릎·헤드버트 포켓 공방 | 그립을 끊고 원거리로 빠지기 또는 그립 유지한 채 메치기 | 클린치 안에서 긴 발차기·회전 기술 |
+| 그립/메치기 | `judo` | `kumi-kata` → `kuzushi` → `tsukuri` → `kake`, 낙법 피니시 | 던진 뒤 낙법 확인·스탠딩 복귀(바닥 얽힘 금지) | 던지기와 바닥 얽힘을 한 컷에 연결 |
+| 공중 회전/피니시 | `martial-arts-tricking` | 셋업 스텝→축 설정→`540`/`720`/`corkscrew`→착지 | 착지 후 다음 셋업·피니시 타격으로 모멘텀 전달 | 셋업·착지 없이 공중에서만 기술 이어 붙이기 |
 
 ## 추적·컴파일·검수 경계 (2026-12-18 보강)
 
